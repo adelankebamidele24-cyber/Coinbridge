@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CoinBridge</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#0b1120;
+color:#fff;
+}
+header{
+padding:20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+background:#111827;
+border-bottom:1px solid #263244;
+}
+.logo{font-size:25px;font-weight:bold;color:#49d6a1}
+nav a{color:white;text-decoration:none;margin-left:15px}
+.container{max-width:900px;margin:auto;padding:25px}
+.hero{text-align:center;padding:35px 10px}
+.hero h1{font-size:38px}
+.hero span{color:#49d6a1}
+.card{
+background:#141e30;
+padding:22px;
+border-radius:15px;
+margin:20px 0;
+border:1px solid #263244;
+}
+input,select,button{
+width:100%;
+padding:13px;
+margin:8px 0;
+border-radius:8px;
+border:1px solid #344258;
+background:#0b1120;
+color:white;
+font-size:16px;
+}
+button{
+background:#49d6a1;
+color:#07111b;
+font-weight:bold;
+border:none;
+cursor:pointer;
+}
+button:hover{opacity:.85}
+table{width:100%;border-collapse:collapse}
+th,td{padding:13px;text-align:left;border-bottom:1px solid #293548}
+.green{color:#49d6a1}
+.small{font-size:13px;color:#aab5c5}
+footer{text-align:center;padding:30px;color:#9ca3af}
+.hidden{display:none}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">CoinBridge</div>
+<nav>
+<a href="#rates">Rates</a>
+<a href="#trade">Trade</a>
+</nav>
+</header>
+
+<div class="container">
+
+<section class="hero">
+<h1>Bridge Your Crypto <span>With Ease</span></h1>
+<p>Simple crypto exchange inquiries and rate information.</p>
+</section>
+
+<section class="card" id="rates">
+<h2>Exchange Rates</h2>
+<table>
+<thead>
+<tr>
+<th>Coin</th>
+<th>Buy Rate (₦)</th>
+<th>Sell Rate (₦)</th>
+</tr>
+</thead>
+<tbody id="rateTable"></tbody>
+</table>
+</section>
+
+<section class="card" id="trade">
+<h2>Exchange Calculator</h2>
+
+<label>Transaction</label>
+<select id="action">
+<option value="buy">Buy Crypto</option>
+<option value="sell">Sell Crypto</option>
+</select>
+
+<label>Cryptocurrency</label>
+<select id="coin">
+<option value="USDT">USDT</option>
+<option value="BTC">BTC</option>
+<option value="ETH">ETH</option>
+</select>
+
+<label>Amount of cryptocurrency</label>
+<input type="number" id="amount" placeholder="Enter amount" min="0">
+
+<h3 id="result">Estimated value: ₦0</h3>
+<button onclick="calculate()">Calculate</button>
+</section>
+
+<section class="card">
+<h2>Payment Options</h2>
+<p>Bank transfer</p>
+<p>Wire transfer</p>
+<p>Other payment methods may be confirmed directly.</p>
+<p class="small">Payment instructions must be verified before any transaction.</p>
+</section>
+
+<section class="card">
+<h2>Contact</h2>
+<p>Contact our support team to discuss an exchange.</p>
+<p>WhatsApp contact details will be added before launch.</p>
+</section>
+
+<section class="card">
+<h2>Admin Rate Settings</h2>
+<p class="small">Demo only. These settings are not protected by a secure administrator login.</p>
+
+<label>USDT Buy Rate</label>
+<input id="usdtBuy" type="number">
+
+<label>USDT Sell Rate</label>
+<input id="usdtSell" type="number">
+
+<label>BTC Buy Rate</label>
+<input id="btcBuy" type="number">
+
+<label>BTC Sell Rate</label>
+<input id="btcSell" type="number">
+
+<label>ETH Buy Rate</label>
+<input id="ethBuy" type="number">
+
+<label>ETH Sell Rate</label>
+<input id="ethSell" type="number">
+
+<button onclick="saveRates()">Save Rates</button>
+</section>
+
+<section class="card">
+<h2>Account Interface</h2>
+<p class="small">
+This is a demonstration only. Account registration and login
+are not connected to a secure authentication system.
+</p>
+<input type="email" placeholder="Email address">
+<input type="password" placeholder="Password">
+<button onclick="alert('Account system is not yet connected.')">Login</button>
+<button onclick="alert('Secure registration is not yet connected.')">Create Account</button>
+</section>
+
+</div>
+
+<footer>
+<p>CoinBridge</p>
+<p class="small">Demo website. No transactions are processed.</p>
+</footer>
+
+<script>
+
+let rates={
+USDT:{buy:1580,sell:1540},
+BTC:{buy:151000000,sell:148500000},
+ETH:{buy:5600000,sell:5450000}
+};
+
+function loadRates(){
+let saved=localStorage.getItem("coinbridgeRates");
+if(saved){
+try{
+rates=JSON.parse(saved);
+}catch(e){}
+}
+}
+
+function displayRates(){
+let table=document.getElementById("rateTable");
+table.innerHTML="";
+
+for(let coin in rates){
+table.innerHTML+=`
+<tr>
+<td>${coin}</td>
+<td class="green">${rates[coin].buy.toLocaleString()}</td>
+<td>${rates[coin].sell.toLocaleString()}</td>
+</tr>`;
+}
+
+document.getElementById("usdtBuy").value=rates.USDT.buy;
+document.getElementById("usdtSell").value=rates.USDT.sell;
+document.getElementById("btcBuy").value=rates.BTC.buy;
+document.getElementById("btcSell").value=rates.BTC.sell;
+document.getElementById("ethBuy").value=rates.ETH.buy;
+document.getElementById("ethSell").value=rates.ETH.sell;
+}
+
+function saveRates(){
+rates.USDT.buy=Number(document.getElementById("usdtBuy").value);
+rates.USDT.sell=Number(document.getElementById("usdtSell").value);
+rates.BTC.buy=Number(document.getElementById("btcBuy").value);
+rates.BTC.sell=Number(document.getElementById("btcSell").value);
+rates.ETH.buy=Number(document.getElementById("ethBuy").value);
+rates.ETH.sell=Number(document.getElementById("ethSell").value);
+
+localStorage.setItem("coinbridgeRates",JSON.stringify(rates));
+displayRates();
+alert("Rates updated in this browser.");
+}
+
+function calculate(){
+let coin=document.getElementById("coin").value;
+let action=document.getElementById("action").value;
+let amount=Number(document.getElementById("amount").value);
+
+if(amount<=0){
+alert("Enter a valid amount.");
+return;
+}
+
+let rate=action==="buy"?rates[coin].buy:rates[coin].sell;
+let total=amount*rate;
+
+document.getElementById("result").innerText=
+"Estimated value: ₦"+total.toLocaleString("en-NG");
+}
+
+loadRates();
+displayRates();
+
+</script>
+
+</body>
+</html>
